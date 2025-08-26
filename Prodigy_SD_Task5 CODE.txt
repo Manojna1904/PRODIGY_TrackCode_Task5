@@ -1,0 +1,34 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from folium.plugins import HeatMap
+import folium
+
+# 1. Load dataset
+df = pd.read_csv("accidents.csv")
+
+# 2. Convert time column
+df['Start_Time'] = pd.to_datetime(df['Start_Time'])
+df['hour'] = df['Start_Time'].dt.hour
+
+# 3. Patterns by time
+sns.countplot(x='hour', data=df)
+plt.title("Accidents by Hour")
+plt.show()
+
+# 4. Patterns by weather
+sns.countplot(y='Weather_Condition', data=df,
+              order=df['Weather_Condition'].value_counts().head(10).index)
+plt.title("Top 10 Weather Conditions in Accidents")
+plt.show()
+
+# 5. Patterns by road condition
+sns.countplot(y='Road_Condition', data=df,
+              order=df['Road_Condition'].value_counts().head(10).index)
+plt.title("Top 10 Road Conditions in Accidents")
+plt.show()
+
+# 6. Hotspot map
+m = folium.Map(location=[df['Latitude'].mean(), df['Longitude'].mean()], zoom_start=6)
+HeatMap(df[['Latitude','Longitude']].dropna().sample(5000)).add_to(m)
+m.save("accident_hotspots.html")
